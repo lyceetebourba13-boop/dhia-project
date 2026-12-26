@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيارة ذكية بدون سائق - ESP32</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>🤖🚗 ESP32 Smart Car</h1><p>سيارة تقود نفسها دون سائق</p><nav>
+<button data-t="learn">📘 تعرّف</button><button data-t="shop">🛠️ غرفة التصنيع</button><button data-t="sim">🎮 المحاكاة</button><button data-t="game">🏁 اللعبة</button></nav></header>
+<main>
+<section id="learn"><h2>كيف تقود نفسها؟</h2>
+<div class="flow"><span>🔊 تستشعر</span>←<span>🧠 ESP32 يقرر</span>←<span>⚙️ المحركات تنفّذ</span></div>
+<p>يقيس حساس HC-SR04 المسافة، ويقارنها ESP32 بحدّ مبرمج، ثم يأمر دارة L298N بتحريك المحركات. تتكرر الدورة باستمرار.</p>
+<p class="warn">هذا نموذج تعليمي صغير، وليس سيارة طرقات ذاتية القيادة.</p>
+<h2>المكوّنات</h2><div id="cards" class="grid"></div>
+<h2>كود ESP32</h2><div class="code" dir="ltr"><button id="copy">Copy Code</button><pre id="code">// L298N: IN1..IN4 = 25, 26, 27, 14   (keep ENA, ENB jumpers on)
+// HC-SR04: TRIG = 18, ECHO = 19 through a voltage divider (5V -> 3.3V)
+const int IN1 = 25, IN2 = 26, IN3 = 27, IN4 = 14;
+const int TRIG = 18, ECHO = 19;
+
+void drive(int a, int b, int c, int d) {
+  digitalWrite(IN1, a); digitalWrite(IN2, b);
+  digitalWrite(IN3, c); digitalWrite(IN4, d);
+}
+
+long readCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 30000);
+  return t == 0 ? 400 : t / 58;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT);
+  for (int p : {IN1, IN2, IN3, IN4}) pinMode(p, OUTPUT);
+}
+
+void loop() {
+  long cm = readCm();
+  Serial.println(cm);
+  if (cm < 20) {
+    drive(LOW, HIGH, LOW, HIGH); delay(300);  // back
+    drive(HIGH, LOW, LOW, HIGH); delay(350);  // turn
+  } else {
+    drive(HIGH, LOW, HIGH, LOW);              // forward
+  }
+  delay(60);
+}</pre></div></section>
+
+<section id="shop"><h2>🛠️ غرفة التصنيع</h2><progress id="prog" max="9" value="0"></progress><p id="task"></p><svg id="bot" viewBox="0 0 300 220" role="img" aria-label="السيارة أثناء التركيب"></svg><div id="bin"></div><p id="note" aria-live="polite"></p><button id="rebuild">🔁 من البداية</button></section>
+
+<section id="sim"><h2>🎮 المحاكاة</h2><p>السيارة تبحث عن العلم 🏁 وتتجنب العوائق وحدها. اضغط على الأرضية لإضافة عائق أو حذفه.</p>
+<canvas id="map" width="700" height="450"></canvas>
+<div><button id="run">▶️ تشغيل</button><button id="mode">🤖 ذاتي</button><button data-k="-1">⟲ يسار</button><button data-k="1">يمين ⟳</button><button id="rand">🎲 خريطة عشوائية</button><button id="noise">📡 ضجيج: لا</button></div>
+<label>السرعة <input id="spd" type="range" min="30" max="140" value="80"></label> <label>مسافة التوقف <input id="safe" type="range" min="25" max="90" value="45"></label>
+<div id="stats" class="flow"></div><pre id="serial" dir="ltr"></pre>
+<p><small>المحاكاة تستعمل 3 أشعة استشعار للتبسيط؛ الكود المعروض يستعمل حساساً واحداً. المسافات بوحدة المحاكاة.</small></p></section>
+
+<section id="game"><h2>🏁 سباق المعرفة</h2><p>أوصل السيارة إلى خط النهاية. كل إجابة صحيحة تقدّمها، ولديك 3 ❤️.</p><div id="track"><span id="racer">🚗</span><span class="end">🏁</span></div><div id="quiz"></div></section>
+</main><script src="script.js"></script></body></html>
